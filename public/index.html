@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Laboratório interativo dos principais casos de uso do Redis" />
+  <title>Redis Lab — velocidade em prática</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="noise"></div>
+  <header>
+    <a class="brand" href="#top" aria-label="Redis Lab"><span class="brand-mark">R</span><span>Redis <b>Lab</b></span></a>
+    <nav><a href="#conceito">Conceito</a><a href="#laboratorio">Laboratório</a><a href="#producao">Produção</a></nav>
+    <div class="status"><span id="statusDot" class="status-dot"></span><span id="statusText">Conectando...</span></div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow"><span>●</span> DADOS EM MEMÓRIA, RESULTADOS REAIS</p>
+        <h1>Velocidade que você<br><em>pode ver.</em></h1>
+        <p class="lead">Entenda como o Redis acelera aplicações, reduz consultas e habilita experiências em tempo real — executando cada conceito.</p>
+        <div class="hero-actions"><a class="button primary" href="#laboratorio">Abrir laboratório <span>↓</span></a><a class="button ghost" href="#conceito">Como funciona</a></div>
+        <div class="hero-stats"><div><strong>&lt;1ms</strong><span>latência típica</span></div><div><strong>7+</strong><span>estruturas de dados</span></div><div><strong>RAM</strong><span>acesso ultrarrápido</span></div></div>
+      </div>
+      <div class="terminal-card">
+        <div class="terminal-bar"><span class="dots"><i></i><i></i><i></i></span><span>redis-cli</span><span>⌁</span></div>
+        <div class="terminal-body">
+          <p><span class="prompt">$</span> redis-cli</p>
+          <p><span class="muted">127.0.0.1:6379&gt;</span> SET usuario:1 "Willian" EX 60</p>
+          <p class="success">OK</p>
+          <p><span class="muted">127.0.0.1:6379&gt;</span> GET usuario:1</p>
+          <p class="value">"Willian"</p>
+          <p><span class="muted">127.0.0.1:6379&gt;</span> TTL usuario:1</p>
+          <p class="value">(integer) 57</p>
+          <p><span class="muted">127.0.0.1:6379&gt;</span> <span class="cursor">_</span></p>
+        </div>
+        <div class="memory-chip"><span>↯</span><div><b>Na memória</b><small>Sem esperar pelo disco</small></div></div>
+      </div>
+    </section>
+
+    <section class="concept" id="conceito">
+      <div class="section-heading"><p class="eyebrow">01 — O CONCEITO</p><h2>Uma camada de velocidade</h2><p>O Redis fica entre sua aplicação e o banco principal. Os dados mais acessados permanecem próximos e prontos para uso.</p></div>
+      <div class="flow">
+        <div class="flow-node"><span>01</span><i>♙</i><b>Cliente</b><small>faz a requisição</small></div><div class="arrow"><i></i><b>HTTP</b></div>
+        <div class="flow-node featured"><span>02</span><i>⌘</i><b>Aplicação</b><small>procura o dado</small></div><div class="arrow red"><i></i><b>CONSULTA</b></div>
+        <div class="flow-node redis"><span>03</span><i>◆</i><b>Redis</b><small>responde da RAM</small><em>cache hit</em></div><div class="arrow faint"><i></i><b>SE NECESSÁRIO</b></div>
+        <div class="flow-node"><span>04</span><i>▤</i><b>Banco principal</b><small>fonte da verdade</small></div>
+      </div>
+      <div class="hit-miss"><article><span class="pill green">CACHE HIT</span><h3>Encontrou no Redis</h3><p>A resposta volta imediatamente. O banco principal nem é consultado.</p><code>GET cache:product:1 → { ... }</code></article><article><span class="pill orange">CACHE MISS</span><h3>Não encontrou</h3><p>A aplicação consulta o banco e guarda uma cópia válida por 2 minutos.</p><code>SET cache:product:1 { ... } EX 120</code></article></div>
+    </section>
+
+    <section class="lab" id="laboratorio">
+      <div class="section-heading light"><p class="eyebrow">02 — EXPERIMENTE</p><h2>Laboratório Redis</h2><p>Cada módulo executa operações reais na sua instância Redis. Observe as estruturas, o TTL e os tempos de resposta.</p></div>
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-tab="cache">◫ <span>Cache</span></button><button class="tab" data-tab="session">♙ <span>Sessões</span></button><button class="tab" data-tab="rate">◴ <span>Rate limit</span></button><button class="tab" data-tab="ranking">↗ <span>Ranking</span></button><button class="tab" data-tab="queue">≋ <span>Streams</span></button>
+      </div>
+
+      <div class="panel active" id="panel-cache">
+        <div class="panel-info"><span class="number">01</span><p class="tag">CACHE-ASIDE · STRING</p><h3>Compare o tempo de resposta</h3><p>Busque o mesmo produto duas vezes. A primeira consulta vai ao banco; a próxima vem diretamente da memória.</p><div class="tip"><b>Experimente</b><span>Faça duas buscas seguidas e compare a duração.</span></div></div>
+        <div class="demo-card">
+          <label>PRODUTO</label><div class="input-row"><select id="productSelect"><option value="1">⌨️ Teclado Mecânico</option><option value="2">🖥️ Monitor Ultrawide</option><option value="3">🎧 Headset Studio</option><option value="4">🖱️ Mouse Precision</option></select><button class="run" id="fetchProduct">Buscar <span>→</span></button></div>
+          <div id="cacheResult" class="result empty"><span>⌁</span><p>O resultado aparecerá aqui</p></div>
+          <div class="code-caption"><span>COMANDO EXECUTADO</span><code id="cacheCommand">GET cache:product:1</code></div>
+        </div>
+      </div>
+
+      <div class="panel" id="panel-session">
+        <div class="panel-info"><span class="number">02</span><p class="tag">SESSÃO · HASH + TTL</p><h3>Uma sessão que expira sozinha</h3><p>Crie uma sessão de login em um Hash. O Redis remove a chave automaticamente quando o TTL chega a zero.</p><div class="tip"><b>Por que Hash?</b><span>Campos individuais podem ser lidos ou alterados sem serializar o objeto inteiro.</span></div></div>
+        <div class="demo-card"><label>NOME DO USUÁRIO</label><div class="input-row"><input id="sessionName" value="Willian" maxlength="30"><button class="run" id="createSession">Criar sessão <span>→</span></button></div><div id="sessionResult" class="result empty"><span>♙</span><p>Nenhuma sessão ativa</p></div><div class="code-caption"><span>ESTRUTURA</span><code>HSET session:{id} name Willian role admin</code></div></div>
+      </div>
+
+      <div class="panel" id="panel-rate">
+        <div class="panel-info"><span class="number">03</span><p class="tag">RATE LIMIT · STRING</p><h3>Proteja sua API</h3><p>O contador é atômico: até com milhares de requisições simultâneas, nenhuma atualização se perde.</p><div class="tip"><b>Limite da demo</b><span>5 requisições a cada 20 segundos por identidade.</span></div></div>
+        <div class="demo-card"><label>IDENTIDADE</label><div class="input-row"><input id="rateIdentity" value="demo-user"><button class="run" id="sendRequest">Enviar requisição <span>→</span></button></div><div id="rateResult" class="result rate-result"><div class="gauge" style="--progress:0%"><b id="rateCount">0</b><small>/ 5</small></div><div><strong id="rateStatus">Pronto para testar</strong><p id="rateDetails">Clique para simular uma chamada à API.</p></div></div><div class="code-caption"><span>OPERAÇÕES ATÔMICAS</span><code>INCR ratelimit:demo-user · EXPIRE 20</code></div></div>
+      </div>
+
+      <div class="panel" id="panel-ranking">
+        <div class="panel-info"><span class="number">04</span><p class="tag">RANKING · SORTED SET</p><h3>Placar em tempo real</h3><p>Cada jogador é único e sua pontuação define automaticamente a posição no ranking.</p><div class="tip"><b>Ordenação pronta</b><span>O Redis mantém a coleção ordenada enquanto os pontos mudam.</span></div></div>
+        <div class="demo-card"><div class="two-inputs"><div><label>JOGADOR</label><input id="playerName" value="Willian"></div><div><label>PONTOS</label><input id="playerPoints" type="number" value="50" min="1" max="500"></div><button class="run" id="addScore">Pontuar</button></div><div id="rankingResult" class="ranking-list"><p class="placeholder">Adicione o primeiro jogador</p></div><div class="code-caption"><span>COMANDO</span><code>ZINCRBY ranking:players 50 Willian</code></div></div>
+      </div>
+
+      <div class="panel" id="panel-queue">
+        <div class="panel-info"><span class="number">05</span><p class="tag">EVENTOS · STREAM</p><h3>Publique tarefas assíncronas</h3><p>Streams registram eventos em ordem, com identificador único, para workers processarem sem bloquear a aplicação.</p><div class="tip"><b>Em produção</b><span>Consumer Groups distribuem mensagens entre vários workers com confirmação.</span></div></div>
+        <div class="demo-card"><label>TAREFA</label><div class="input-row"><select id="jobType"><option value="email">✉ Enviar e-mail</option><option value="report">▤ Gerar relatório</option><option value="notification">● Disparar notificação</option></select><button class="run" id="addJob">Publicar <span>→</span></button></div><div id="jobsResult" class="jobs-list"><p class="placeholder">Nenhum evento publicado</p></div><div class="code-caption"><span>COMANDO</span><code>XADD stream:jobs * type email ...</code></div></div>
+      </div>
+    </section>
+
+    <section class="structures">
+      <div class="section-heading"><p class="eyebrow">03 — CAIXA DE FERRAMENTAS</p><h2>Mais que chave e valor</h2><p>Estruturas nativas resolvem problemas comuns com operações simples, rápidas e atômicas.</p></div>
+      <div class="structure-grid"><article><i>”</i><h3>Strings</h3><p>Cache, tokens, contadores e valores simples.</p><code>SET · GET · INCR</code></article><article><i>#</i><h3>Hashes</h3><p>Objetos com campos, como usuários e sessões.</p><code>HSET · HGET · HGETALL</code></article><article><i>≡</i><h3>Lists</h3><p>Filas simples e histórico em sequência.</p><code>LPUSH · RPOP</code></article><article><i>◉</i><h3>Sets</h3><p>Valores únicos, permissões e interesses.</p><code>SADD · SINTER</code></article><article><i>↗</i><h3>Sorted Sets</h3><p>Rankings ordenados por pontuação.</p><code>ZADD · ZRANGE</code></article><article><i>≋</i><h3>Streams</h3><p>Eventos e processamento assíncrono.</p><code>XADD · XREADGROUP</code></article></div>
+    </section>
+
+    <section class="production" id="producao">
+      <div class="production-copy"><p class="eyebrow">04 — ALÉM DA DEMO</p><h2>Pronto para produção?</h2><p>Velocidade exige decisões conscientes. Antes de publicar, planeje estes quatro pilares.</p></div>
+      <div class="checklist"><article><span>01</span><div><h3>Memória & eviction</h3><p>Defina <code>maxmemory</code> e escolha quais chaves saem quando o limite for atingido.</p></div></article><article><span>02</span><div><h3>Persistência</h3><p>Use snapshots RDB, log AOF ou ambos conforme sua tolerância a perda de dados.</p></div></article><article><span>03</span><div><h3>Alta disponibilidade</h3><p>Considere replicação, Sentinel ou Cluster para evitar um ponto único de falha.</p></div></article><article><span>04</span><div><h3>Invalidação</h3><p>Combine TTL com remoção explícita sempre que a fonte da verdade for alterada.</p></div></article></div>
+    </section>
+  </main>
+  <footer><div class="brand"><span class="brand-mark">R</span><span>Redis <b>Lab</b></span></div><p>Uma demonstração prática de dados em memória.</p><button id="resetDemo" class="reset">↻ Limpar dados da demo</button></footer>
+  <div id="toast" class="toast" role="status"></div>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
